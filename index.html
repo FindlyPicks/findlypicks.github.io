@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FindlyPicks</title>
+<meta name="description" content="FindlyPicks – chytré věci na každodenní otravnosti. Všechny produkty z videí na jednom místě.">
+<link rel="icon" href="favicon.png">
+<meta property="og:title" content="FindlyPicks">
+<meta property="og:image" content="logo.png">
+<style>
+  :root{--teal:#14B8A6;--blue:#2563EB;--yellow:#FDE047;--ink:#0F172A;--muted:#64748B;--bg:#F1F5F9;--card:#FFFFFF;--line:#E2E8F0}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  header{background:linear-gradient(135deg,var(--teal),var(--blue));color:#fff;padding:18px 16px 26px}
+  .wrap{max-width:760px;margin:0 auto}
+  .top{display:flex;align-items:center;gap:12px}
+  .top img{width:48px;height:48px;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+  .brand{font-weight:800;font-size:22px;letter-spacing:-.3px}
+  .brand span{color:var(--yellow)}
+  .langs{margin-left:auto;display:flex;gap:4px;background:rgba(255,255,255,.18);border-radius:999px;padding:3px}
+  .langs button{border:0;background:transparent;color:#fff;font-weight:700;font-size:13px;padding:6px 10px;border-radius:999px;cursor:pointer}
+  .langs button.on{background:#fff;color:var(--blue)}
+  h1{font-size:20px;margin:18px 0 12px;line-height:1.3;font-weight:700}
+  .search{display:flex;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 6px 20px rgba(15,23,42,.18)}
+  .search span{display:flex;align-items:center;padding:0 4px 0 16px;color:var(--blue);font-weight:800;font-size:22px}
+  .search input{flex:1;border:0;font-size:20px;padding:15px 12px;outline:none;min-width:0;color:var(--ink)}
+  .cats{display:flex;gap:8px;overflow-x:auto;padding:14px 16px 4px;scrollbar-width:none}
+  .cats::-webkit-scrollbar{display:none}
+  .cats button{flex:none;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer}
+  .cats button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  main{padding:10px 16px 24px}
+  .grid{display:grid;gap:12px}
+  @media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+  .card{background:var(--card);border-radius:16px;padding:16px;border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+  .card.hit{outline:3px solid var(--yellow);box-shadow:0 0 0 6px rgba(253,224,71,.35)}
+  .meta{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+  .num{background:linear-gradient(135deg,var(--teal),var(--blue));color:#fff;font-weight:800;border-radius:8px;padding:3px 9px;font-size:14px}
+  .card h2{font-size:17px;margin:0;line-height:1.3}
+  .card p{margin:0;color:#334155;font-size:15px;line-height:1.45}
+  .row{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:6px;gap:10px}
+  .price{font-weight:800;font-size:17px}
+  .price small{font-weight:500;color:var(--muted);font-size:12px;display:block}
+  .buy{background:#FF9900;color:#111;text-decoration:none;font-weight:800;border-radius:12px;padding:12px 16px;font-size:15px;white-space:nowrap}
+  .empty{text-align:center;color:var(--muted);padding:40px 12px;background:#fff;border-radius:16px;border:1px dashed var(--line)}
+  footer{max-width:760px;margin:0 auto;padding:8px 16px 40px;color:var(--muted);font-size:12.5px;line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <img src="logo.png" alt="">
+      <div class="brand">findly<span>picks</span></div>
+      <div class="langs" id="langs">
+        <button data-l="cs">CZ</button><button data-l="de">DE</button><button data-l="en">EN</button>
+      </div>
+    </div>
+    <h1 id="t-title"></h1>
+    <label class="search"><span>#</span><input id="q" type="text" inputmode="numeric" autocomplete="off"></label>
+  </div>
+</header>
+<div class="wrap"><div class="cats" id="cats"></div></div>
+<main class="wrap"><div class="grid" id="grid"></div></main>
+<footer id="foot"></footer>
+
+<script>
+const T={
+ cs:{title:"Produkty z našich videí. Zadej číslo z videa:",ph:"např. 12",all:"Vše",buy:"Zobrazit na Amazonu",approx:"orientační cena",empty:"Brzy tu najdeš první tipy. Sleduj nás na TikToku a Instagramu!",none:"Produkt s tímto číslem tu zatím není.",
+  foot:"Odkazy na této stránce jsou partnerské (affiliate). Když přes ně nakoupíš, dostaneme malou provizi a tebe to nestojí nic navíc. Ceny se mohou měnit, aktuální cena je vždy na Amazonu.",
+  cats:{kitchen:"Kuchyně",home:"Domov",cleaning:"Úklid",focus:"Organizace",beauty:"Kosmetika",travel:"Cestování",office:"Kancelář",tech:"Technika"}},
+ de:{title:"Produkte aus unseren Videos. Gib die Nummer aus dem Video ein:",ph:"z. B. 12",all:"Alle",buy:"Auf Amazon ansehen",approx:"Preis ca.",empty:"Bald findest du hier die ersten Tipps. Folge uns auf TikTok und Instagram!",none:"Ein Produkt mit dieser Nummer gibt es noch nicht.",
+  foot:"Die Links auf dieser Seite sind Affiliate-Links (Werbung). Wenn du darüber kaufst, erhalten wir eine kleine Provision – für dich ändert sich der Preis nicht. Preise können sich ändern, der aktuelle Preis steht immer bei Amazon.",
+  cats:{kitchen:"Küche",home:"Zuhause",cleaning:"Putzen",focus:"Organisation",beauty:"Beauty",travel:"Reisen",office:"Büro",tech:"Technik"}},
+ en:{title:"Products from our videos. Enter the number from the video:",ph:"e.g. 12",all:"All",buy:"View on Amazon",approx:"approx. price",empty:"The first picks are coming soon. Follow us on TikTok and Instagram!",none:"There is no product with this number yet.",
+  foot:"Links on this page are affiliate links. If you buy through them, we earn a small commission at no extra cost to you. Prices may change; the current price is always on Amazon.",
+  cats:{kitchen:"Kitchen",home:"Home",cleaning:"Cleaning",focus:"Organisation",beauty:"Beauty",travel:"Travel",office:"Office",tech:"Tech"}}
+};
+const AMZ="As an Amazon Associate I earn from qualifying purchases.";
+let lang=(navigator.language||"en").slice(0,2); if(!T[lang]) lang="en";
+try{const s=localStorage.getItem("fp-lang"); if(T[s]) lang=s;}catch(e){}
+let products=[], cat="all";
+const $=id=>document.getElementById(id);
+const tx=(o)=>o?(o[lang]||o.en||o.cs||""):"";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function render(){
+  const t=T[lang]; document.documentElement.lang=lang;
+  $("t-title").textContent=t.title; $("q").placeholder=t.ph;
+  document.querySelectorAll("#langs button").forEach(b=>b.classList.toggle("on",b.dataset.l===lang));
+  const used=[...new Set(products.map(p=>p.cat))];
+  $("cats").innerHTML=products.length?[["all",t.all],...used.map(c=>[c,t.cats[c]||c])].map(([k,l])=>`<button data-c="${k}" class="${k===cat?"on":""}">${esc(l)}</button>`).join(""):"";
+  const q=$("q").value.trim().replace(/\D/g,"");
+  let list=products.slice().sort((a,b)=>b.n-a.n);
+  if(cat!=="all") list=list.filter(p=>p.cat===cat);
+  if(q) list=list.filter(p=>String(p.n)===q);
+  if(!products.length) $("grid").innerHTML=`<div class="empty">${esc(t.empty)}</div>`;
+  else if(!list.length) $("grid").innerHTML=`<div class="empty">${esc(q?t.none:t.empty)}</div>`;
+  else $("grid").innerHTML=list.map(p=>`<article class="card${q?" hit":""}">
+    <div class="meta"><span class="num">#${p.n}</span><span>${esc(t.cats[p.cat]||p.cat)}</span></div>
+    <h2>${esc(tx(p.name))}</h2><p>${esc(tx(p.desc))}</p>
+    <div class="row"><div class="price">${esc(p.price||"")}<small>${p.price?esc(t.approx):""}</small></div>
+    <a class="buy" href="${esc(p.url)}" target="_blank" rel="sponsored noopener">${esc(t.buy)} →</a></div></article>`).join("");
+  $("foot").innerHTML=`<p>${esc(t.foot)}</p><p>${AMZ}</p><p>© FindlyPicks</p>`;
+}
+$("langs").onclick=e=>{const l=e.target.dataset.l; if(l){lang=l; try{localStorage.setItem("fp-lang",l)}catch(x){} render();}};
+$("cats").onclick=e=>{const c=e.target.dataset.c; if(c){cat=c; render();}};
+$("q").oninput=render;
+const hashN=location.hash.replace(/\D/g,""); if(hashN) $("q").value=hashN;
+fetch("products.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{products=d;render();}).catch(()=>render());
+render();
+</script>
+</body>
+</html>
